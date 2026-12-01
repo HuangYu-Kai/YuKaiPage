@@ -3,1097 +3,256 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YUKAI // Graphics & C++ Engine Lab</title>
-<meta name="description" content="Yukai — self-taught real-time rendering & modern C++ engineer. Volumetric clouds, Gerstner waves, compute shader grass.">
-<meta name="theme-color" content="#050a07">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c0b'/%3E%3Cpath transform='translate%284 9%29 scale%281.395%29' fill='%23b8f5c9' d='M0 0h2.6v6h-2.6zM5.4 0h2.6v6h-2.6zM0 3.4h8v2.6h-8zM2.7 6h2.6v4h-2.6zM2.7 6H1.7A1 1 0 0 1 2.7 7zM5.4 3.4H4.4A1 1 0 0 0 5.4 2.4zM9.2 0H11.8V3.7H13.6A1 1 0 0 0 14.6 2.7V0H17.2V4.1H16.8A1 1 0 0 0 15.8 5.1V5.9H17.2V10H14.6V7.3A1 1 0 0 0 13.6 6.3H11.8V10H9.2z'/%3E%3C/svg%3E">
+<title>Yukai Huang</title>
+<meta name="description" content="Yukai Huang — learning real-time rendering and modern C++: volumetric clouds, Gerstner waves, compute shader grass.">
+<meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Cpath transform='translate%284 9%29 scale%281.395%29' fill='%23fdfdfc' d='M0 0h2.6v6h-2.6zM5.4 0h2.6v6h-2.6zM0 3.4h8v2.6h-8zM2.7 6h2.6v4h-2.6zM2.7 6H1.7A1 1 0 0 1 2.7 7zM5.4 3.4H4.4A1 1 0 0 0 5.4 2.4zM9.2 0H11.8V3.7H13.6A1 1 0 0 0 14.6 2.7V0H17.2V4.1H16.8A1 1 0 0 0 15.8 5.1V5.9H17.2V10H14.6V7.3A1 1 0 0 0 13.6 6.3H11.8V10H9.2z'/%3E%3C/svg%3E">
+<script>
+  (function () {
+    var l = new URLSearchParams(location.search).get("lang") || localStorage.getItem("devlog-lang") || "en";
+    l = l === "zh" ? "zh" : "en";
+    document.documentElement.dataset.lang = l;
+    document.documentElement.lang = l === "zh" ? "zh-Hant" : "en";
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Big+Shoulders+Stencil+Display:wght@700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap" rel="stylesheet">
 <style>
   :root {
-    /* dark (hero) */
-    --void: #050a07;
-    --mint: #b8f5c9;
-    --mint-deep: #5fd99a;
-    --track: #d4f06a;
-    --cyan: #00f0ff;
-    --white: #f8fafc;
-    --gray: #94a3b8;
-
-    /* light (content) */
-    --paper: #f2f4f1;
-    --card: #ffffff;
-    --ink: #0a0c0b;
-    --ink-2: #4a524d;
-    --ink-3: #8a938d;
-    --rule: rgba(10, 12, 11, 0.14);
-    --green-ink: #0b7a47;
-
-    --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
-    --stencil: "Big Shoulders Stencil Display", "Archivo", Impact, sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-
-    --gutter: clamp(16px, 4vw, 48px);
-    --max: 1320px;
-    --ease: cubic-bezier(.2, .7, .1, 1);
+    --bg: #fdfdfc;
+    --ink: #111;
+    --muted: rgba(0, 0, 0, .42);
+    --rule: #efefed;
+    --accent: #2f9e5b;           /* one colour, used once per screen at most */
+    --well: #f3f3f1;
+    --sans: "Inter", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+    --ease: cubic-bezier(.19, 1, .22, 1);
+    color-scheme: light;
   }
-
-  *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111110; --ink: #ededec; --muted: rgba(255, 255, 255, .42); --rule: #222220; --accent: #5fd99a; --well: #1b1b1a; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); color: var(--ink); scroll-behavior: smooth; }
   body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--display);
-    line-height: 1.5;
+    font: 400 15px/1.6 var(--sans);
+    letter-spacing: -.005em;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
   }
-  ::selection { background: var(--mint); color: var(--ink); }
+  ::selection { background: var(--ink); color: var(--bg); }
   a { color: inherit; text-decoration: none; }
-  .wrap { position: relative; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 
-  .tag {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-  }
+  main, footer { max-width: 36.5rem; margin: 0 auto; padding: 0 1.25rem; }
+  main { padding-top: 5rem; }
+  @media (max-width: 768px) { main { padding-top: 2.5rem; } }
 
-  /* ---------- capsules ---------- */
-  .pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 5px 12px;
-    border-radius: 9999px;
-    border: 1px solid currentColor;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .pill--mint { background: var(--mint); color: var(--ink); border-color: var(--mint); font-weight: 700; }
-  .pill--ink { background: var(--ink); color: var(--mint); border-color: var(--ink); font-weight: 700; }
-  .pill--dash { border-style: dashed; color: var(--ink-3); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
-  .dot--pulse { animation: pulse 1.8s ease-out infinite; }
-  @keyframes pulse {
-    0%   { box-shadow: 0 0 0 0 currentColor; }
-    70%  { box-shadow: 0 0 0 8px transparent; }
-    100% { box-shadow: 0 0 0 0 transparent; }
+  /* soft fade under the top edge while scrolling */
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: 4rem; z-index: 9; pointer-events: none;
+    background: linear-gradient(var(--bg), transparent);
   }
 
-  /* ---------- top bar ---------- */
-  .topbar {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-    color: var(--white);
-    background: rgba(5,10,7,.86);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(184,245,201,.14);
-  }
-  .topbar .wrap {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; min-height: 52px;
-  }
-  .topbar-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
-  .topbar .pill { color: var(--mint); border-color: rgba(184,245,201,.5); }
-  .topbar .tag { color: var(--gray); }
-  .topbar .tag b { color: var(--mint); font-weight: 500; }
-  .topbar nav { display: flex; gap: 22px; }
-  .topbar nav a { color: var(--gray); transition: color .2s; }
-  .topbar nav a:hover { color: var(--mint); }
-  .clock { color: var(--white); }
+  /* ---------- language: every text exists twice, one is hidden ---------- */
+  html[data-lang="zh"] .en, html:not([data-lang="zh"]) .zh { display: none !important; }
+  .lang { margin-left: auto; align-self: flex-start; display: inline-flex; gap: .125rem; padding: .125rem; border-radius: 999px; background: var(--well); font-size: .75rem; }
+  .lang button { border: 0; background: none; color: var(--muted); font: inherit; padding: .125rem .55rem; border-radius: 999px; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+  .lang button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 0 0 1px var(--rule); }
 
-  /* ---------- hero: glass-brick specimen ---------- */
-  .hero {
-    position: relative;
-    min-height: 100vh;
-    min-height: 100svh;
-    background: radial-gradient(ellipse at 50% 40%, #0d3a25, var(--void) 70%);
-    color: var(--white);
-    overflow: hidden;
-    isolation: isolate;
-  }
-  #glass { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -2; }
-  .hero::after {
-    content: "";
-    position: absolute; inset: 0; z-index: -1;
-    background:
-      linear-gradient(0deg, rgba(5,10,7,.92) 0%, rgba(5,10,7,.55) 30%, transparent 62%),
-      linear-gradient(180deg, rgba(5,10,7,.6) 0%, transparent 16%);
-    pointer-events: none;
-  }
+  /* ---------- header ---------- */
+  .who { display: flex; align-items: center; gap: .75rem; }
+  .mark { width: 1.6rem; height: auto; color: var(--ink); flex: none; }
+  h1 { font-size: 1.1875rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+  .who p { font-size: .8125rem; color: var(--muted); }
 
-  /* face-tracking markers */
-  .trackers { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-  .trk {
-    position: absolute;
-    width: 26px; height: 26px;
-    margin: -13px 0 0 -13px;
-    border: 2px solid var(--track);
-    box-shadow: -2px 0 0 -0px rgba(255,40,90,.55), 2px 0 0 0 rgba(0,240,255,.5);
-    transition: left .7s var(--ease), top .7s var(--ease), opacity .4s;
+  .bio { margin-top: 2rem; display: grid; gap: 1rem; color: var(--muted); }
+  .bio b { color: var(--ink); font-weight: 500; }
+  .bio a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; transition: text-decoration-color .14s ease; }
+  .bio a:hover { text-decoration-color: currentColor; }
+
+  /* ---------- lists ---------- */
+  section { margin-top: 3.5rem; }
+  h2 { font-size: .875rem; font-weight: 500; color: var(--muted); padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+
+  .list { list-style: none; }
+  .list li { position: relative; }
+  .list li + li::before { content: ""; position: absolute; top: 0; left: 6.75rem; right: 0; border-top: 1px solid var(--rule); }
+  .row {
+    display: grid; grid-template-columns: 6.75rem 1fr auto; align-items: baseline; gap: 0 1rem;
+    padding: .72rem 0; font-size: .875rem;
   }
-  .trk span {
-    position: absolute; bottom: calc(100% + 6px); left: 50%;
-    transform: translateX(-50%);
-    font-family: var(--mono); font-size: 11px; color: #fff; white-space: nowrap;
-    text-shadow: -1px 0 rgba(255,40,90,.7), 1px 0 rgba(0,240,255,.7);
+  .row .k { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row .t { font-weight: 500; display: inline-flex; align-items: baseline; gap: .5rem; min-width: 0; }
+  .row .t small { font-weight: 400; color: var(--muted); font-size: .8125rem; }
+  .row .v { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row .v.now { color: var(--accent); }
+  .row .arr { display: inline-block; color: var(--muted); transition: transform .3s var(--ease); }
+  a.row:hover .arr { transform: translate(2px, -2px); }
+  @media (max-width: 520px) {
+    .row { grid-template-columns: 3rem 1fr auto; }
+    .list li + li::before { left: 3rem; }
+    .row .t small, .wide { display: none; }
+  }
+  /* hovering a list dims its other rows, so the eye lands on one */
+  @media (hover: hover) {
+    .list .row > * { transition: opacity .14s ease; }
+    .list:hover .row > * { opacity: .35; }
+    .list .row:hover > * { opacity: 1; }
   }
 
-  .hero-inner {
-    position: relative; z-index: 1;
-    min-height: inherit;
-    display: flex; flex-direction: column; justify-content: flex-end;
-    padding-top: 96px;
-    padding-bottom: clamp(28px, 4vw, 48px);
-  }
-  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
-  .hero-meta .pill { color: var(--mint); border-color: rgba(184,245,201,.55); background: rgba(5,10,7,.4); }
-  .hero-meta .pill--mint { color: var(--ink); background: var(--mint); }
-  .hero h1 {
-    margin: 0;
-    font-stretch: 125%;
-    font-weight: 800;
-    font-size: clamp(2.8rem, 9vw, 8.4rem);
-    line-height: .86;
-    letter-spacing: -.02em;
-    text-transform: uppercase;
-    text-shadow: -2px 0 rgba(255,40,90,.35), 2px 0 rgba(0,240,255,.35);
-  }
-  .hero h1 .slash { color: var(--mint); font-weight: 300; }
-  .hero h1 .sub-title {
-    display: block;
-    margin-top: .3em;
-    font-size: .32em;
-    font-weight: 600;
-    letter-spacing: .02em;
-    line-height: 1.05;
-    color: var(--mint);
-    text-shadow: none;
-  }
-  .hero-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 32px; align-items: end;
-    margin-top: 28px;
-  }
-  .hero-lede { max-width: 60ch; margin: 0; font-size: clamp(1rem, 1.25vw, 1.12rem); color: #c9d4ce; }
-  .hero-lede strong { color: var(--white); font-weight: 600; }
-  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 14px 24px;
-    border-radius: 9999px;
-    font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
-    border: 1px solid var(--mint);
-    transition: background .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);
-  }
-  .btn--fill { background: var(--mint); color: var(--ink); font-weight: 700; }
-  .btn--fill:hover { background: #fff; border-color: #fff; transform: translateY(-2px); }
-  .btn--ghost { color: var(--mint); background: rgba(5,10,7,.35); }
-  .btn--ghost:hover { background: rgba(184,245,201,.14); transform: translateY(-2px); }
-  .hero-foot {
-    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-    margin-top: clamp(28px, 4vw, 48px);
-    padding-top: 12px;
-    border-top: 1px solid rgba(184,245,201,.18);
-    color: var(--gray);
-  }
-  .hero-foot b { color: var(--mint); font-weight: 500; }
+  /* progress hairline under a phase row: thin, quiet, only as long as the work done */
+  .meter { grid-column: 2 / -1; height: 2px; margin-top: .55rem; border-radius: 1px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: var(--p); background: var(--ink); transform-origin: left; animation: grow 1.2s var(--ease) both .2s; }
+  @keyframes grow { from { transform: scaleX(0); } }
 
-  /* ---------- marquee ---------- */
-  .marquee { background: var(--mint); color: var(--ink); overflow: hidden; }
-  .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
-  .marquee:hover .marquee-track { animation-play-state: paused; }
-  .marquee span {
-    padding: 16px 0;
-    font-family: var(--mono); font-weight: 700;
-    font-size: clamp(13px, 1.3vw, 16px);
-    letter-spacing: .14em;
-    white-space: nowrap;
-  }
-  .marquee span::after { content: "\00a0"; }
-  @keyframes marquee { to { transform: translateX(-50%); } }
-
-  /* ---------- light sections ---------- */
-  .section { padding: clamp(72px, 10vw, 140px) 0; scroll-margin-top: 52px; }
-  .sec-head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: stretch;
-    gap: clamp(16px, 2.4vw, 32px);
-    margin-bottom: clamp(36px, 5vw, 64px);
-    padding-bottom: 20px;
-    border-bottom: 2px solid var(--ink);
-  }
-  .sec-num {
-    display: grid; place-items: center;
-    min-width: 1.4em;
-    padding: 0 .12em;
-    background: var(--mint);
-    font-family: var(--stencil); font-weight: 900;
-    font-size: clamp(4rem, 10vw, 8.5rem);
-    line-height: .9;
-  }
-  .sec-title { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; }
-  .sec-title .tag { color: var(--ink-2); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .sec-head h2 {
-    margin: 0;
-    font-stretch: 125%;
-    font-weight: 800;
-    font-size: clamp(1.6rem, 5vw, 4.2rem);
-    line-height: .92;
-    letter-spacing: -.01em;
-    text-transform: uppercase;
-  }
-  .lede { max-width: 62ch; color: var(--ink-2); margin: 0 0 40px; }
-
-  /* barcode */
-  .barcode {
-    height: 28px; width: 96px;
-    background: repeating-linear-gradient(90deg,
-      var(--ink) 0 2px, transparent 2px 3px, var(--ink) 3px 4px, transparent 4px 7px,
-      var(--ink) 7px 10px, transparent 10px 11px, var(--ink) 11px 12px, transparent 12px 15px);
-  }
-
-  /* ---------- roadmap: packaging cards ---------- */
-  .packs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-    list-style: none; margin: 0; padding: 0;
-  }
-  .pack {
-    display: flex; flex-direction: column;
-    background: var(--card);
-    border: 1px solid var(--rule);
-    padding: 16px;
-    transition: transform .35s var(--ease), box-shadow .35s var(--ease);
-  }
-  .pack:hover { transform: translateY(-6px); box-shadow: 0 24px 48px -28px rgba(10,12,11,.45); }
-  .pack-top {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    margin-bottom: 14px;
-  }
-  .logo {
-    display: inline-grid; place-items: center;
-    width: 30px; height: 30px;
-    background: var(--ink); color: var(--mint);
-  }
-  .logo .mk { width: 20px; height: auto; }
-  .mk { display: block; width: 19px; height: auto; flex: none; }
-  .pack-face {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    background: var(--mint);
-    display: flex; align-items: flex-end; justify-content: space-between;
-    padding: 14px 16px;
-    overflow: hidden;
-  }
-  .pack-face .big {
-    font-family: var(--stencil); font-weight: 900;
-    font-size: clamp(6rem, 11vw, 9.5rem);
-    line-height: .78;
-    letter-spacing: -.02em;
-  }
-  .pack-face .code { position: absolute; top: 12px; left: 16px; }
-  .pack-face .seal {
-    display: grid; place-items: center; text-align: center;
-    width: 76px; height: 76px; border-radius: 50%;
-    background: var(--ink); color: var(--mint);
-    font-family: var(--mono); font-weight: 700; font-size: 18px; line-height: 1;
-    transform: rotate(-12deg);
-  }
-  .pack-face .seal small { display: block; font-size: 9px; letter-spacing: .12em; margin-top: 4px; }
-  .pack--next .pack-face {
-    background: repeating-linear-gradient(135deg, var(--mint) 0 14px, #d6fadf 14px 28px);
-  }
-  .pack--target .pack-face {
-    background: var(--paper);
-    outline: 1px dashed var(--ink-3); outline-offset: -1px;
-    color: var(--ink-3);
-  }
-  .pack--target .seal { background: transparent; color: var(--ink-3); border: 1px dashed var(--ink-3); }
-
-  .pack h3 {
-    margin: 18px 0 4px;
-    font-stretch: 112%;
-    font-weight: 800;
-    font-size: clamp(1.2rem, 1.7vw, 1.5rem);
-    line-height: 1.08;
-    text-transform: uppercase;
-  }
-  .pack .sub { color: var(--ink-3); }
-  /* nutrition-label spec list */
-  .spec { margin: 18px 0 0; border-top: 6px solid var(--ink); }
-  .spec-head {
-    display: flex; justify-content: space-between;
-    padding: 6px 0; border-bottom: 2px solid var(--ink);
-    font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  }
-  .spec li {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-    padding: 9px 0; border-bottom: 1px solid var(--rule);
-    font-size: 15px;
-  }
-  .spec ul { list-style: none; margin: 0; padding: 0; }
-  .spec code { font-family: var(--mono); font-size: 12px; color: var(--green-ink); }
-  .spec .v { font-family: var(--mono); font-size: 11px; color: var(--ink-3); flex: none; }
-  .pack-foot {
-    display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
-    margin-top: auto; padding-top: 22px;
-  }
-  .meter { flex: 1; display: grid; gap: 6px; }
-  .meter-row { display: flex; justify-content: space-between; color: var(--ink-2); }
-  .meter-bar { height: 8px; background: var(--paper); border: 1px solid var(--ink); }
-  .meter-bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 1.4s var(--ease) .2s; }
-  .in .meter-bar i { width: var(--p); }
-
-  /* ---------- vault ---------- */
-  .vault { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .cell {
-    display: flex; flex-direction: column;
-    background: var(--card);
-    border: 1px solid var(--rule);
-    padding: 12px;
-    transition: transform .35s var(--ease), box-shadow .35s var(--ease);
-  }
-  .cell:hover { transform: translateY(-6px); box-shadow: 0 24px 48px -28px rgba(10,12,11,.45); }
-  .cell-view {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    display: grid; place-items: center;
-    color: var(--mint);
-    overflow: hidden;
-    background:
-      linear-gradient(90deg, rgba(0,0,0,.55) 1px, transparent 1px) 0 0 / 14.28% 100%,
-      linear-gradient(0deg, rgba(0,0,0,.55) 1px, transparent 1px) 0 0 / 100% 25%,
-      radial-gradient(ellipse at 50% 45%, #061a10 20%, #1f7a50 70%, #b8f5c9 120%);
-  }
-  .cell-view::before {
-    /* glass-brick highlight per tile */
-    content: ""; position: absolute; inset: 0;
-    background:
-      linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 3px) 2px 0 / 14.28% 100%,
-      linear-gradient(0deg, rgba(255,255,255,.1) 1px, transparent 3px) 0 2px / 100% 25%;
-  }
-  .cell-view::after {
-    content: ""; position: absolute; left: 0; right: 0; top: -30%; height: 30%;
-    background: linear-gradient(180deg, transparent, rgba(184,245,201,.35), transparent);
-    opacity: 0;
-  }
-  .cell:hover .cell-view::after { opacity: 1; animation: scan 1.6s linear infinite; }
-  @keyframes scan { to { top: 100%; } }
-  .cell-view .trk { position: absolute; transition: none; }
-  .lock { position: relative; display: grid; place-items: center; gap: 10px; text-align: center; }
-  .lock svg { width: 34px; height: 34px; }
-  .lock .tag { color: var(--white); text-shadow: -1px 0 rgba(255,40,90,.7), 1px 0 rgba(0,240,255,.7); }
-  .cell-info { padding: 16px 6px 6px; display: grid; gap: 6px; }
-  .cell-info .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .cell-info h3 { margin: 0; font-stretch: 112%; font-weight: 800; font-size: 1.15rem; text-transform: uppercase; }
-  .cell-info .tag { color: var(--ink-3); }
+  /* activity grid (GitHub-style): weeks as columns, Monday on top */
+  :root { --heat0: #ededeb; --heat: 47, 158, 91; }
+  @media (prefers-color-scheme: dark) { :root { --heat0: #1f1f1d; --heat: 95, 217, 154; } }
+  .heat { margin: 1.25rem 0 .75rem; }
+  .heat .grid { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
+  .heat i { display: block; aspect-ratio: 1; border-radius: 2px; background: var(--heat0); }
+  .heat .l1 { background: rgba(var(--heat), .3); } .heat .l2 { background: rgba(var(--heat), .55); }
+  .heat .l3 { background: rgba(var(--heat), .8); } .heat .l4 { background: rgb(var(--heat)); }
+  .heat figcaption { display: flex; justify-content: space-between; gap: 1rem; margin-top: .6rem; font-size: .75rem; color: var(--muted); }
+  .heat .key { display: inline-flex; align-items: center; gap: 3px; }
+  .heat .key i { width: 9px; }
+  @media (max-width: 520px) { .heat .key { display: none; } }
 
   /* ---------- footer ---------- */
-  footer { border-top: 2px solid var(--ink); padding: clamp(56px, 8vw, 96px) 0 32px; scroll-margin-top: 52px; }
-  .foot-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 40px; align-items: end;
-  }
-  .foot-grid > div > .tag { color: var(--ink-2); }
-  .slogan {
-    margin: 18px 0 0;
-    font-stretch: 125%; font-weight: 800;
-    font-size: clamp(1.9rem, 4.6vw, 3.8rem);
-    line-height: .98; text-transform: uppercase;
-  }
-  .slogan em { font-style: normal; background: var(--mint); padding: 0 .12em; }
-  .slogan .heart { color: var(--green-ink); font-size: .6em; vertical-align: .35em; margin-left: .15em; }
-  .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .links a {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center; gap: 16px;
-    padding: 15px 18px;
-    background: var(--card);
-    border: 1px solid var(--ink);
-    font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
-    transition: background .25s;
-  }
-  .links a .c { color: var(--ink-3); font-size: 11px; }
-  .links a .arr { transition: transform .25s var(--ease); }
-  .links a:hover { background: var(--mint); }
-  .links a:hover .c { color: var(--ink-2); }
-  .links a:hover .arr { transform: translate(3px, -3px); }
-  .foot-base {
-    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-    margin-top: 56px; padding-top: 16px;
-    border-top: 1px solid var(--rule);
-    color: var(--ink-2);
-  }
+  footer { padding-top: 4rem; padding-bottom: 5rem; }
+  footer::before { content: ""; display: block; width: 3.125rem; height: 1px; background: var(--rule); margin-bottom: 2.25rem; }
+  footer .links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .875rem; }
+  footer .links a { font-weight: 500; }
+  footer .links a span { color: var(--muted); }
+  footer p { margin-top: 1rem; font-size: .8125rem; color: var(--muted); }
 
-  /* ---------- intro: white lockup ---------- */
-  .intro {
-    position: fixed; inset: 0; z-index: 200;
-    display: grid; place-items: center;
-    padding: 0 var(--gutter);
-    background: #fff;
-    cursor: pointer;
-    transition: opacity .45s ease, visibility .45s;
-  }
-  .intro-lockup {
-    position: relative; z-index: 1;
-    display: flex; align-items: flex-start;
-    gap: clamp(10px, 1.2vw, 18px);
-    color: var(--green-ink);
-  }
-  /* giant flash: JS sets --dx/--dy/--s so the mark fills the screen, adds noise, then hard-cuts to the lockup */
-  .intro--pending .intro-lockup { opacity: 0; }
-  .intro-noise {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    display: none;
-    image-rendering: pixelated;
-    pointer-events: none;
-  }
-  .intro--big .intro-noise { display: block; }
-  .intro--big .intro-mark { transform: translate(var(--dx), var(--dy)) scale(var(--s)); }
-  .intro--big .intro-name { opacity: 0; }
-  .intro-name { transition: opacity .35s ease; }
-  .intro-mark {
-    display: block;
-    height: clamp(2.6rem, 7.5vw, 5.6rem);
-    width: auto;
-  }
-  .intro-name {
-    font-family: var(--display); font-weight: 500;
-    font-size: clamp(1rem, 2.1vw, 1.7rem);
-    line-height: 1.08;
-  }
-  .intro--done { opacity: 0; visibility: hidden; pointer-events: none; }
-  .no-js .intro { display: none; }
-
-  /* ---------- reveal ---------- */
-  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
-  .reveal.in { opacity: 1; transform: none; }
-  .no-js .reveal { opacity: 1; transform: none; }
-
-  /* ---------- responsive ---------- */
-  @media (max-width: 960px) {
-    .packs, .vault { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .foot-grid { grid-template-columns: 1fr; }
-    .hero-row { grid-template-columns: 1fr; }
-    .topbar nav { display: none; }
-  }
-  @media (max-width: 640px) {
-    .packs, .vault { grid-template-columns: 1fr; }
-    .topbar .wrap > .tag, .topbar-left > .tag { display: none; }
-    .hero h1 { font-stretch: 112%; }
-    .hero h1 .sub-title { font-size: .44em; }
-    .sec-head { grid-template-columns: 1fr; }
-    .sec-num { font-size: 4.2rem; justify-self: start; }
-    .sec-head h2 { font-stretch: 100%; font-size: clamp(1.3rem, 8vw, 2.4rem); }
-    .links a { grid-template-columns: 1fr auto; }
-    .links a .c { display: none; }
-    .trk:nth-child(n+7) { display: none; }
-  }
+  /* ---------- entrance: one soft rise, top to bottom ---------- */
+  .in { animation: rise .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-    .reveal { opacity: 1; transform: none; }
+    .in, .meter i { animation: none; }
+    html { scroll-behavior: auto; }
   }
 </style>
 </head>
-<body class="no-js">
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="yk" viewBox="0 0 17.2 10"><path fill="currentColor" d="M0 0h2.6v6h-2.6zM5.4 0h2.6v6h-2.6zM0 3.4h8v2.6h-8zM2.7 6h2.6v4h-2.6zM2.7 6H1.7A1 1 0 0 1 2.7 7zM5.4 3.4H4.4A1 1 0 0 0 5.4 2.4zM9.2 0H11.8V3.7H13.6A1 1 0 0 0 14.6 2.7V0H17.2V4.1H16.8A1 1 0 0 0 15.8 5.1V5.9H17.2V10H14.6V7.3A1 1 0 0 0 13.6 6.3H11.8V10H9.2z"/></symbol>
-</svg>
-
-<div class="intro intro--pending" id="intro" aria-hidden="true">
-  <canvas class="intro-noise" id="intro-noise"></canvas>
-  <div class="intro-lockup">
-    <svg class="intro-mark" viewBox="0 0 17.2 10" role="img" aria-label="YK"><use href="#yk"/></svg>
-    <span class="intro-name">Yukai's<br>Personal Page</span>
-  </div>
-</div>
-
-<header class="topbar">
-  <div class="wrap">
-    <div class="topbar-left">
-      <span class="pill"><svg class="mk" viewBox="0 0 17.2 10" aria-hidden="true"><use href="#yk"/></svg>yukai.page</span>
-      <span class="tag">[SYS_STATUS: <b>OPTIMAL</b>] // YUKAI_NODE_01</span>
-    </div>
-    <nav class="tag" aria-label="Primary">
-      <a href="#roadmap">Run_Log</a>
-      <a href="#vault">Vault</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <span class="tag">UTC <span class="clock" id="clock">--:--:--</span></span>
-  </div>
-</header>
+<body>
 
 <main>
-  <!-- ========== HERO ========== -->
-  <section class="hero" aria-labelledby="hero-title">
-    <canvas id="glass" aria-hidden="true"></canvas>
-    <div class="trackers" id="trackers" aria-hidden="true"></div>
-
-    <div class="wrap hero-inner">
-      <div class="hero-meta">
-        <span class="pill">[YK_BIO_LOG]</span>
-        <span class="pill">[CONTAINMENT_LEVEL_01]</span>
-        <span class="pill pill--mint"><span class="dot dot--pulse"></span>[SPECIMEN_ACTIVE]</span>
-      </div>
-      <h1 id="hero-title">
-        Yukai <span class="slash">//</span>
-        <span class="sub-title">Graphics &amp; C++ Engine Lab</span>
-      </h1>
-      <div class="hero-row">
-        <p class="hero-lede">
-          Self-taught <strong>Real-Time Rendering &amp; Modern C++ Engineer.</strong>
-          Specializing in Bio/Natural Shaders: <strong>Volumetric Cloud Raymarching</strong>,
-          <strong>Gerstner Waves</strong>, and <strong>Compute Shader Grass</strong>.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn--fill" href="#roadmap">Experiment Log →</a>
-          <a class="btn btn--ghost" href="#vault">Specimen Vault</a>
-        </div>
-      </div>
-      <div class="hero-foot tag">
-        <span>SUBJECT // <b>YUKAI</b></span>
-        <span>FIELD: GLASS_BRICK_REFRACTION.FRAG</span>
-        <span>FRAME BUDGET // <b>16.6MS</b></span>
-        <span>T+<span id="tick">0000</span></span>
-      </div>
+  <header class="who in" style="--i:0">
+    <svg class="mark" viewBox="0 0 17.2 10" role="img" aria-label="YK"><path fill="currentColor" d="M0 0h2.6v6h-2.6zM5.4 0h2.6v6h-2.6zM0 3.4h8v2.6h-8zM2.7 6h2.6v4h-2.6zM2.7 6H1.7A1 1 0 0 1 2.7 7zM5.4 3.4H4.4A1 1 0 0 0 5.4 2.4zM9.2 0H11.8V3.7H13.6A1 1 0 0 0 14.6 2.7V0H17.2V4.1H16.8A1 1 0 0 0 15.8 5.1V5.9H17.2V10H14.6V7.3A1 1 0 0 0 13.6 6.3H11.8V10H9.2z"/></svg>
+    <div>
+      <h1>Yukai Huang</h1>
+      <p><span class="en">Real-time rendering · C++</span><span class="zh" lang="zh-Hant">即時渲染・C++</span></p>
     </div>
-  </section>
+    <span class="lang" role="group" aria-label="Language">
+      <button type="button" data-set="en" aria-pressed="true">EN</button><button type="button" data-set="zh" aria-pressed="false">中文</button>
+    </span>
+  </header>
 
-  <!-- ========== MARQUEE ========== -->
-  <div class="marquee" aria-label="Tech stack">
-    <div class="marquee-track">
-      <span>// TECH STACK // C++17 // HLSL // OPENGL // VULKAN // RAYMARCHING // GERSTNER WAVES // COMPUTE SHADERS // GPU INSTANCING // TECH STACK // C++17 // HLSL // OPENGL // VULKAN // RAYMARCHING // GERSTNER WAVES // COMPUTE SHADERS // GPU INSTANCING </span>
-      <span aria-hidden="true">// TECH STACK // C++17 // HLSL // OPENGL // VULKAN // RAYMARCHING // GERSTNER WAVES // COMPUTE SHADERS // GPU INSTANCING // TECH STACK // C++17 // HLSL // OPENGL // VULKAN // RAYMARCHING // GERSTNER WAVES // COMPUTE SHADERS // GPU INSTANCING </span>
-    </div>
+  <div class="bio in" style="--i:1">
+    <p class="en">I'm teaching myself <b>real-time rendering</b> and <b>modern C++</b>, working toward the parts of a game I love most: the natural world. Volumetric clouds, water that moves like water, a field of grass that bends in the wind.</p>
+    <p class="zh" lang="zh-Hant">我正在自學<b>即時渲染</b>和<b>現代 C++</b>，目標是做出遊戲裡我最喜歡的部分：大自然。體積雲、像真的在流動的水、一整片隨風彎腰的草。</p>
+    <p class="en">Every day of the run is logged below, and everything I build is written up with a video. Code lives on <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p class="zh" lang="zh-Hant">下面記錄了每一天學了什麼，做出來的東西都會寫成文章並附上影片。程式碼放在 <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub</a>。</p>
   </div>
 
-  <!-- ========== ROADMAP ========== -->
-  <section class="section" id="roadmap" aria-labelledby="roadmap-title">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num" aria-hidden="true">01</span>
-        <div class="sec-title">
-          <span class="tag"><span>MILESTONE_TRACKER</span><span>3 PHASES // BATCH 2026</span></span>
-          <h2 id="roadmap-title">Experimentation Run</h2>
-        </div>
-      </div>
+<!-- LEARNING:START (written by Render Academy every day; changes here are overwritten) -->
+  <section class="in" style="--i:2" aria-labelledby="run-title" id="run">
+    <h2 id="run-title"><span class="en">Learning log</span><span class="zh" lang="zh-Hant">學習歷程</span></h2>
+    <figure class="heat" aria-label="Study time per day" data-days="{}">
+      <div class="grid"></div>
+      <figcaption><span class="cap"></span><span class="key" aria-hidden="true"><span class="en">Less</span><span class="zh" lang="zh-Hant">少</span> <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> <span class="en">More</span><span class="zh" lang="zh-Hant">多</span></span></figcaption>
+    </figure>
+    <ol class="list">
+      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>01</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>1</span></span><span class="t"><span class="en">C++ &amp; Math Foundations</span><span class="zh" lang="zh-Hant">C++ 與數學基礎</span></span><span class="v">0%</span></div></li>
+      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>02</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>2</span></span><span class="t"><span class="en">OOP &amp; First Shaders</span><span class="zh" lang="zh-Hant">物件導向與 Shader 入門</span></span><span class="v">0%</span></div></li>
+      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>03</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>3</span></span><span class="t"><span class="en">First Tech-Art Piece</span><span class="zh" lang="zh-Hant">第一件技術美術作品</span></span><span class="v">—</span></div></li>
+      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>04</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>4</span></span><span class="t"><span class="en">Grass &amp; Water</span><span class="zh" lang="zh-Hant">草地與水面</span></span><span class="v">—</span></div></li>
+      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>05</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>5</span></span><span class="t"><span class="en">Clouds &amp; Lighting</span><span class="zh" lang="zh-Hant">體積雲與光照</span></span><span class="v">—</span></div></li>
+      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>06</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>6</span></span><span class="t"><span class="en">Graphics Programming</span><span class="zh" lang="zh-Hant">圖形程式設計</span></span><span class="v">—</span></div></li>
+    </ol>
+  </section>
+<script>
+  (function () {
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function en(m) { return m < 60 ? m + "m" : Math.floor(m / 60) + "h" + (m % 60 ? " " + (m % 60) + "m" : ""); }
+    function zh(m) { return m < 60 ? m + " 分" : Math.floor(m / 60) + " 小時" + (m % 60 ? " " + (m % 60) + " 分" : ""); }
+    document.querySelectorAll(".heat[data-days]").forEach(function (f) {
+      var days = JSON.parse(f.dataset.days), weeks = 26, html = "", total = 0, n = 0;
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var d = new Date(today); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * (weeks - 1));
+      for (; d <= today; d.setDate(d.getDate() + 1)) {
+        var k = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()), m = days[k];
+        var lv = m === undefined ? 0 : m < 30 ? 1 : m < 60 ? 2 : m < 120 ? 3 : 4;
+        if (m !== undefined) { n++; total += m; }
+        html += '<i class="l' + lv + '" title="' + k + (m ? " · " + en(m) : "") + '"></i>';
+      }
+      f.querySelector(".grid").innerHTML = html;
+      var dn = n + (n === 1 ? " study day" : " study days");
+      f.querySelector(".cap").innerHTML = n
+        ? (total
+          ? '<span class="en">' + en(total) + " over " + dn + ' · last 6 months</span><span class="zh" lang="zh-Hant">近半年共 ' + zh(total) + "，" + n + " 天</span>"
+          : '<span class="en">' + dn + ' · last 6 months</span><span class="zh" lang="zh-Hant">近半年學習 ' + n + " 天</span>")
+        : '<span class="en">No study days in the last 6 months</span><span class="zh" lang="zh-Hant">近半年還沒有學習紀錄</span>';
+    });
+  })();
+</script>
+  <!-- LEARNING:END -->
 
-      <ol class="packs">
-        <li class="pack reveal">
-          <div class="pack-top">
-            <span class="logo" aria-label="YK"><svg class="mk" viewBox="0 0 17.2 10" aria-hidden="true"><use href="#yk"/></svg></span>
-            <span class="pill pill--ink"><span class="dot dot--pulse"></span>In Progress</span>
-          </div>
-          <div class="pack-face">
-            <span class="code tag">[PHASE 01: GENESIS]</span>
-            <span class="big">01</span>
-            <span class="seal">35%<small>SYNTH</small></span>
-          </div>
-          <h3>Modern C++ &amp; 3D Math Fundamentals</h3>
-          <span class="sub tag">SUBJECT: CORE_LANGUAGE</span>
-          <div class="spec">
-            <div class="spec-head"><span>Focus</span><span>Unit</span></div>
-            <ul>
-              <li>Memory Alignment <span class="v">F-01</span></li>
-              <li><span>Smart Pointers <code>std::unique_ptr</code></span> <span class="v">F-02</span></li>
-              <li>RAII <span class="v">F-03</span></li>
-              <li>Vector / Matrix Math <span class="v">F-04</span></li>
-            </ul>
-          </div>
-          <div class="pack-foot">
-            <div class="meter">
-              <div class="meter-row tag"><span>Synthesis</span><b>35%</b></div>
-              <div class="meter-bar"><i style="--p:35%"></i></div>
-            </div>
-            <div class="barcode" aria-hidden="true"></div>
-          </div>
-        </li>
-
-        <li class="pack pack--next reveal">
-          <div class="pack-top">
-            <span class="logo" aria-label="YK"><svg class="mk" viewBox="0 0 17.2 10" aria-hidden="true"><use href="#yk"/></svg></span>
-            <span class="pill">Upcoming</span>
-          </div>
-          <div class="pack-face">
-            <span class="code tag">[PHASE 02: RENDER_PIPE]</span>
-            <span class="big">02</span>
-            <span class="seal">05%<small>SYNTH</small></span>
-          </div>
-          <h3>Custom Engine &amp; OpenGL Pipeline</h3>
-          <span class="sub tag">SUBJECT: RENDER_BACKBONE</span>
-          <div class="spec">
-            <div class="spec-head"><span>Focus</span><span>Unit</span></div>
-            <ul>
-              <li>Framebuffers <span class="v">F-01</span></li>
-              <li><span>Shader Writing <code>HLSL / GLSL</code></span> <span class="v">F-02</span></li>
-              <li>RenderDoc Profiling <span class="v">F-03</span></li>
-            </ul>
-          </div>
-          <div class="pack-foot">
-            <div class="meter">
-              <div class="meter-row tag"><span>Synthesis</span><b>05%</b></div>
-              <div class="meter-bar"><i style="--p:5%"></i></div>
-            </div>
-            <div class="barcode" aria-hidden="true"></div>
-          </div>
-        </li>
-
-        <li class="pack pack--target reveal">
-          <div class="pack-top">
-            <span class="logo" aria-label="YK"><svg class="mk" viewBox="0 0 17.2 10" aria-hidden="true"><use href="#yk"/></svg></span>
-            <span class="pill pill--dash">Target</span>
-          </div>
-          <div class="pack-face">
-            <span class="code tag">[PHASE 03: BIO_SIMULATION]</span>
-            <span class="big">03</span>
-            <span class="seal">00%<small>SYNTH</small></span>
-          </div>
-          <h3>Natural Element Shading</h3>
-          <span class="sub tag">SUBJECT: ORGANIC_SYSTEMS</span>
-          <div class="spec">
-            <div class="spec-head"><span>Focus</span><span>Unit</span></div>
-            <ul>
-              <li>Raymarching Volumetric Clouds <span class="v">F-01</span></li>
-              <li>Gerstner Wave Water <span class="v">F-02</span></li>
-              <li>Instanced Compute Grass <span class="v">F-03</span></li>
-            </ul>
-          </div>
-          <div class="pack-foot">
-            <div class="meter">
-              <div class="meter-row tag"><span>Synthesis</span><b>00%</b></div>
-              <div class="meter-bar"><i style="--p:0%"></i></div>
-            </div>
-            <div class="barcode" aria-hidden="true"></div>
-          </div>
-        </li>
-      </ol>
-    </div>
+  <section class="in" style="--i:3" aria-labelledby="vault-title" id="vault">
+    <h2 id="vault-title"><span class="en">Projects</span><span class="zh" lang="zh-Hant">作品</span></h2>
+    <ul class="list">
+      <li><div class="row"><span class="k">001</span><span class="t"><span class="en">Volumetric Clouds</span><span class="zh" lang="zh-Hant">體積雲</span></span><span class="v"><span class="en">In progress</span><span class="zh">製作中</span></span></div></li>
+      <li><div class="row"><span class="k">002</span><span class="t"><span class="en">Gerstner Ocean</span><span class="zh" lang="zh-Hant">Gerstner 波浪海面</span></span><span class="v"><span class="en">In progress</span><span class="zh">製作中</span></span></div></li>
+      <li><div class="row"><span class="k">003</span><span class="t"><span class="en">Compute Grass Field</span><span class="zh" lang="zh-Hant">GPU 草地（Compute Shader）</span></span><span class="v"><span class="en">In progress</span><span class="zh">製作中</span></span></div></li>
+    </ul>
   </section>
 
-  <!-- ========== VAULT ========== -->
-  <section class="section" id="vault" aria-labelledby="vault-title" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num" aria-hidden="true">02</span>
-        <div class="sec-title">
-          <span class="tag"><span>BIO_CONTAINMENT</span><span>STATUS: SEALED</span></span>
-          <h2 id="vault-title">Project Vault</h2>
-        </div>
-      </div>
-      <p class="lede">Specimens are cultured in isolation and released once stable. Each cell below will hold a live shader demo, a technical breakdown, and source.</p>
-
-      <!-- To add a project: replace .cell-view contents with an <img>/<video>, and wrap the .cell in <a href="..."> -->
-      <div class="vault">
-        <article class="cell reveal">
-          <div class="cell-view">
-            <span class="trk" style="left:28%;top:34%"></span>
-            <div class="lock">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="5.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
-              <span class="tag">[SPECIMEN_CONTAINED]</span>
-            </div>
-          </div>
-          <div class="cell-info">
-            <div class="row"><span class="tag">SPEC_001</span><span class="pill pill--dash">Sealed</span></div>
-            <h3>Volumetric Clouds</h3>
-            <div class="row"><span class="tag">// Shader demo coming soon</span><div class="barcode" aria-hidden="true"></div></div>
-          </div>
-        </article>
-
-        <article class="cell reveal">
-          <div class="cell-view">
-            <span class="trk" style="left:70%;top:62%"></span>
-            <div class="lock">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="5.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
-              <span class="tag">[SPECIMEN_CONTAINED]</span>
-            </div>
-          </div>
-          <div class="cell-info">
-            <div class="row"><span class="tag">SPEC_002</span><span class="pill pill--dash">Sealed</span></div>
-            <h3>Gerstner Ocean</h3>
-            <div class="row"><span class="tag">// Shader demo coming soon</span><div class="barcode" aria-hidden="true"></div></div>
-          </div>
-        </article>
-
-        <article class="cell reveal">
-          <div class="cell-view">
-            <span class="trk" style="left:36%;top:72%"></span>
-            <div class="lock">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="5.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
-              <span class="tag">[SPECIMEN_CONTAINED]</span>
-            </div>
-          </div>
-          <div class="cell-info">
-            <div class="row"><span class="tag">SPEC_003</span><span class="pill pill--dash">Sealed</span></div>
-            <h3>Compute Grass Field</h3>
-            <div class="row"><span class="tag">// Shader demo coming soon</span><div class="barcode" aria-hidden="true"></div></div>
-          </div>
-        </article>
-      </div>
-    </div>
+  <!-- DEVLOG:START (written by Render Academy: edit DevLog posts in the app; changes here are overwritten) -->
+  <section class="in" style="--i:4" aria-labelledby="devlog-title" id="devlog">
+    <h2 id="devlog-title"><span class="en">DevLog</span><span class="zh" lang="zh-Hant">開發日誌</span></h2>
+    <ul class="list">
+      <li><div class="row"><span class="k">—</span><span class="t"><span class="en">First entry coming soon</span><span class="zh" lang="zh-Hant">第一篇快來了</span></span><span class="v"></span></div></li>
+    </ul>
   </section>
+  <!-- DEVLOG:END -->
 </main>
 
-<!-- ========== FOOTER ========== -->
-<footer id="contact">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div>
-        <span class="tag">[TRANSMISSION_CHANNELS]</span>
-        <p class="slogan">Rendered by Yukai.<br>Co-Pilot: <em>Claude.</em><span class="heart" aria-hidden="true">♥</span></p>
-      </div>
-      <ul class="links">
-        <li><a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener"><span class="c">[X:01 Y:00]</span><span>GitHub</span><span class="arr">↗</span></a></li>
-        <li><a href="https://www.linkedin.com/in/yu-kai-huang-9aa129392/" target="_blank" rel="noopener"><span class="c">[X:02 Y:00]</span><span>LinkedIn</span><span class="arr">↗</span></a></li>
-        <li><a href="mailto:yukaihuang527@gmail.com"><span class="c">[X:03 Y:00]</span><span>Email</span><span class="arr">↗</span></a></li>
-      </ul>
-    </div>
-    <div class="foot-base tag">
-      <span>© <span id="year">2026</span> YUKAI // YUKAI.PAGE</span>
-      <span>YUKAI_NODE_01 // END OF LOG</span>
-    </div>
-  </div>
+<footer id="contact" class="in" style="--i:5">
+  <nav class="links" aria-label="Contact">
+    <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub <span>↗</span></a>
+    <a href="https://www.linkedin.com/in/yu-kai-huang-9aa129392/" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
+    <a href="mailto:yukaihuang527@gmail.com">Email <span>↗</span></a>
+  </nav>
+  <p><span class="en"><span class="clock">--:--</span> in Taipei · Built with Claude</span><span class="zh" lang="zh-Hant">台北時間 <span class="clock">--:--</span> · 與 Claude 一起製作</span></p>
 </footer>
 
 <script>
-// Intro: a quiet white lockup, then fade into the page.
-function playIntro(reduced) {
-  const intro = document.getElementById("intro");
-  if (reduced) { intro.remove(); return; }
-  let done = false;
-  const finish = () => {
-    if (done) return;
-    done = true;
-    intro.classList.add("intro--done");
-    document.documentElement.style.overflow = "";
-    setTimeout(() => intro.remove(), 600);
-  };
-  document.documentElement.style.overflow = "hidden";
-  intro.addEventListener("click", finish);
-  window.addEventListener("keydown", finish, { once: true });
-
-  // Blow the mark up to fill the screen, flash it, then let it settle into the lockup
-  const mark = intro.querySelector(".intro-mark");
-
-  // 8x8 Bayer matrix, normalised thresholds for ordered dithering
-  const BAYER = (() => {
-    let b = [[0, 2], [3, 1]];
-    for (let n = 2; n < 8; n *= 2) {
-      const nb = [];
-      for (let y = 0; y < n * 2; y++) {
-        nb[y] = [];
-        for (let x = 0; x < n * 2; x++) nb[y][x] = 4 * b[y % n][x % n] + [[0, 2], [3, 1]][(y / n) | 0][(x / n) | 0];
-      }
-      b = nb;
-    }
-    return b.map(r => r.map(v => (v + 0.5) / 64));
+  // Local time in Taipei, minute precision: a quiet sign the page is alive.
+  (function () {
+    var els = document.querySelectorAll(".clock");
+    var fmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Taipei" });
+    function tick() { var t = fmt.format(new Date()).toLowerCase().replace(" ", ""); els.forEach(function (e) { e.textContent = t; }); }
+    tick();
+    setInterval(tick, 15000);
   })();
 
-  // Datamosh-style blocks rendered as 1-bit ordered dither; returns a stop function
-  const noise = () => {
-    const c = document.getElementById("intro-noise");
-    const PX = 4;                                   // screen pixels per dither pixel
-    const w = c.width = Math.ceil(innerWidth / PX);
-    const h = c.height = Math.ceil(innerHeight / PX);
-    const g = c.getContext("2d");
-    const img = g.createImageData(w, h);
-    const level = new Float32Array(w * h);
-    const tone = new Uint8Array(w * h);
-    const INKS = [[11, 122, 71], [5, 10, 7], [95, 217, 154]];
-    let id = 0, frame = 0;
-
-    const fillRect = (x0, y0, rw, rh, lv, t, kind) => {
-      for (let y = Math.max(0, y0); y < Math.min(h, y0 + rh); y++) {
-        for (let x = Math.max(0, x0); x < Math.min(w, x0 + rw); x++) {
-          const i = y * w + x;
-          let v = lv;
-          if (kind === 1) v = lv * (1 - (x - x0) / rw);          // horizontal ramp
-          else if (kind === 2) v = x % 3 === 0 ? 0.9 : lv * 0.4;  // vertical scan stripes
-          level[i] = v;
-          tone[i] = t;
-        }
-      }
-    };
-
-    const tick = () => {
-      if (frame++ % 2 === 0) {                      // hold each layout for two frames: choppier
-        const cell = 8;
-        for (let y = 0; y < h; y += cell) {
-          for (let x = 0; x < w; x += cell) {
-            fillRect(x, y, cell, cell, Math.pow(Math.random(), 2.2) * 0.55, Math.random() < 0.8 ? 0 : 1, 0);
-          }
-        }
-        for (let n = 0; n < 45; n++) {
-          const rw = 8 * (1 + Math.floor(Math.random() * 9));
-          const rh = 4 * (1 + Math.floor(Math.random() * 6));
-          fillRect(Math.floor(Math.random() * w / 4) * 4, Math.floor(Math.random() * h / 4) * 4,
-                   rw, rh, 0.25 + Math.random() * 0.75, Math.floor(Math.random() * 3), Math.floor(Math.random() * 3));
-        }
-        const d = img.data;
-        for (let y = 0; y < h; y++) {
-          const row = BAYER[y & 7];
-          for (let x = 0; x < w; x++) {
-            const i = y * w + x, o = i * 4;
-            const on = level[i] > row[x & 7];
-            const ink = INKS[tone[i]];
-            d[o] = on ? ink[0] : 255;
-            d[o + 1] = on ? ink[1] : 255;
-            d[o + 2] = on ? ink[2] : 255;
-            d[o + 3] = 255;
-          }
-        }
-        g.putImageData(img, 0, 0);
-      }
-      id = requestAnimationFrame(tick);
-    };
-    tick();
-    return () => cancelAnimationFrame(id);
-  };
-
-  const play = () => {
-    if (done) return;
-    const r = mark.getBoundingClientRect();
-    const s = Math.min((innerWidth * 0.9) / r.width, (innerHeight * 0.8) / r.height);
-    intro.style.setProperty("--s", s);
-    intro.style.setProperty("--dx", `${innerWidth / 2 - (r.left + r.width / 2)}px`);
-    intro.style.setProperty("--dy", `${innerHeight / 2 - (r.top + r.height / 2)}px`);
-    intro.classList.add("intro--big");
-    intro.classList.remove("intro--pending");
-    const stop = noise();
-    setTimeout(() => { stop(); intro.classList.remove("intro--big"); }, 500);
-    setTimeout(finish, 2100);
-  };
-  // measure with the real font, but never wait long for it
-  const fontReady = document.fonts
-    ? Promise.race([document.fonts.load('900 100px Archivo'), new Promise(r => setTimeout(r, 400))])
-    : Promise.resolve();
-  fontReady.then(play);
-}
-
-(() => {
-  document.body.classList.remove("no-js");
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // UTC clock
-  const clock = document.getElementById("clock");
-  const pad = n => String(n).padStart(2, "0");
-  const tickClock = () => {
-    const d = new Date();
-    clock.textContent = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
-  };
-  tickClock();
-  setInterval(tickClock, 1000);
-  document.getElementById("year").textContent = new Date().getFullYear();
-
-  playIntro(reduced);
-
-  // Reveal on scroll
-  const io = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  // EN / 中文 toggle; the choice carries over to the learning and DevLog pages.
+  (function () {
+    var root = document.documentElement;
+    function set(l) {
+      root.dataset.lang = l;
+      root.lang = l === "zh" ? "zh-Hant" : "en";
+      localStorage.setItem("devlog-lang", l);
+      document.querySelectorAll("[data-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.set === l)); });
     }
-  }, { threshold: 0.15 });
-  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
-
-  // Tracking markers drifting over the specimen
-  const trackers = document.getElementById("trackers");
-  const marks = [];
-  for (let i = 0; i < 11; i++) {
-    const el = document.createElement("span");
-    el.className = "trk";
-    if (i % 3 === 0) el.appendChild(document.createElement("span"));
-    trackers.appendChild(el);
-    marks.push(el);
-  }
-  const retarget = el => {
-    el.style.left = (22 + Math.random() * 56) + "%";
-    // keep markers above the hero copy, which takes more height on narrow screens
-    el.style.top = (12 + Math.random() * (innerWidth < 640 ? 14 : 40)) + "%";
-    const label = el.firstChild;
-    if (label) {
-      label.textContent = Math.random() < 0.5
-        ? (Math.random() * 900 + 100).toFixed(2)
-        : [0, 0, 0].map(() => pad(Math.floor(Math.random() * 60))).join(" ");
-    }
-  };
-  marks.forEach(retarget);
-  if (!reduced) {
-    setInterval(() => retarget(marks[Math.floor(Math.random() * marks.length)]), 420);
-  }
-
-  // Glass-brick refraction shader
-  const canvas = document.getElementById("glass");
-  const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false });
-  if (!gl) return;
-
-  const vert = `
-    attribute vec2 aPos;
-    void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
-
-  const frag = `
-    precision highp float;
-    uniform vec2 uRes;
-    uniform float uTime;
-    uniform vec2 uMouse;
-
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    float noise(vec2 p) {
-      vec2 i = floor(p), f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
-      return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x),
-                 mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
-    }
-    float fbm(vec2 p) {
-      float v = 0.0, a = 0.5;
-      for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
-      return v;
-    }
-
-    // Brightness of the subject behind the glass (aspect-correct, centred space)
-    float scene(vec2 p) {
-      float t = uTime * 0.07;
-      float d = length(p * vec2(1.0, 0.82) - vec2(0.0, 0.04));
-      float body = smoothstep(0.62, 0.12, d) + smoothstep(0.5, 0.0, length(p * vec2(0.7, 1.6) - vec2(0.0, -0.62)));
-      float f = 0.6 * fbm(p * 3.2 + vec2(t, -t * 0.6)) + 0.4 * fbm(p * 6.5 - vec2(t * 1.4, t));
-      f = smoothstep(0.28, 0.78, f);
-      f = mix(f * 0.85 + 0.2, f * 0.07, clamp(body, 0.0, 1.0));
-      f += smoothstep(0.45, 1.15, d) * 0.95;
-      float flick = 0.85 + 0.15 * sin(uTime * 9.0) * sin(uTime * 2.3);
-      f += (exp(-length(p - vec2(-0.19, 0.13)) * 28.0) + exp(-length(p - vec2(0.19, 0.13)) * 28.0)) * 2.6 * flick;
-      f += exp(-length(p - uMouse) * 5.0) * 0.3;
-      return f;
-    }
-
-    vec3 tone(float v) {
-      vec3 c = mix(vec3(0.005, 0.03, 0.018), vec3(0.08, 0.52, 0.30), smoothstep(0.0, 0.55, v));
-      c = mix(c, vec3(0.72, 0.96, 0.79), smoothstep(0.45, 0.95, v));
-      return mix(c, vec3(1.0), smoothstep(0.95, 1.5, v));
-    }
-
-    void main() {
-      vec2 frag = gl_FragCoord.xy;
-      vec2 uv = frag / uRes;
-
-      // slight lens barrel
-      vec2 cc = uv - 0.5;
-      uv = 0.5 + cc * (1.0 + 0.06 * dot(cc, cc));
-      vec2 px = uv * uRes;
-
-      // glass bricks
-      float rows = 5.0;
-      vec2 size = vec2(uRes.y / rows * 0.62, uRes.y / rows);
-      vec2 cell = floor(px / size);
-      vec2 local = fract(px / size);
-      float h = hash(cell);
-      float mag = mix(-0.55, 0.45, h) + 0.08 * sin(uTime * 0.6 + h * 6.28);
-      vec2 wob = (vec2(noise(local * 2.5 + cell * 3.1 + uTime * 0.15),
-                       noise(local * 2.5 + cell * 1.7 - uTime * 0.12)) - 0.5) * 0.35;
-      vec2 refr = (cell + 0.5 + (local - 0.5) * mag + wob) * size;
-
-      // chromatic split along the brick's local axis
-      vec2 ca = (local - 0.5) * size * 0.1;
-      vec2 toP = 1.0 / uRes.y * vec2(1.0);
-      vec2 r = (refr + ca - 0.5 * uRes) * toP;
-      vec2 g = (refr - 0.5 * uRes) * toP;
-      vec2 b = (refr - ca - 0.5 * uRes) * toP;
-      vec3 col = vec3(tone(scene(r)).r, tone(scene(g)).g, tone(scene(b)).b);
-
-      // mortar grooves + edge highlights
-      vec2 e2 = min(local, 1.0 - local) * size;
-      float e = min(e2.x, e2.y);
-      col *= smoothstep(0.0, 3.0, e) * 0.85 + 0.15;
-      col += vec3(0.75, 0.95, 0.85) * smoothstep(4.0, 0.0, abs(e - 4.0)) * 0.22;
-      col += vec3(1.0) * pow(1.0 - local.y, 18.0) * 0.12;
-      // inner bevel sheen: glass blocks catch light along their vertical walls
-      float bevel = pow(abs(local.x - 0.5) * 2.0, 7.0);
-      col += tone(scene(g) + 0.45) * bevel * 0.4;
-
-      // vignette, scanlines, grain
-      col *= 1.0 - 0.55 * dot(cc, cc) * 2.2;
-      col *= 0.94 + 0.06 * sin(frag.y * 1.6);
-      col += (hash(frag + fract(uTime) * 91.0) - 0.5) * 0.07;
-
-      gl_FragColor = vec4(col, 1.0);
-    }`;
-
-  const compile = (type, src) => {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
-    return s;
-  };
-  const vs = compile(gl.VERTEX_SHADER, vert);
-  const fs = compile(gl.FRAGMENT_SHADER, frag);
-  if (!vs || !fs) return;
-  const prog = gl.createProgram();
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const aPos = gl.getAttribLocation(prog, "aPos");
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-  const uRes = gl.getUniformLocation(prog, "uRes");
-  const uTime = gl.getUniformLocation(prog, "uTime");
-  const uMouse = gl.getUniformLocation(prog, "uMouse");
-
-  // render below native resolution: cheaper, and the softness suits frosted glass
-  const SCALE = 0.75;
-  const resize = () => {
-    const r = canvas.getBoundingClientRect();
-    canvas.width = Math.max(1, Math.round(r.width * SCALE));
-    canvas.height = Math.max(1, Math.round(r.height * SCALE));
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-  };
-  resize();
-  window.addEventListener("resize", resize);
-
-  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  window.addEventListener("pointermove", e => {
-    const r = canvas.getBoundingClientRect();
-    mouse.tx = (e.clientX - r.left - r.width / 2) / r.height;
-    mouse.ty = -(e.clientY - r.top - r.height / 2) / r.height;
-  });
-
-  let visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
-
-  const tickEl = document.getElementById("tick");
-  let frame = 0;
-  const render = ms => {
-    mouse.x += (mouse.tx - mouse.x) * 0.06;
-    mouse.y += (mouse.ty - mouse.y) * 0.06;
-    gl.uniform1f(uTime, ms / 1000);
-    gl.uniform2f(uMouse, mouse.x, mouse.y);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-  const loop = ms => {
-    if (visible) {
-      render(ms);
-      if (++frame % 6 === 0) tickEl.textContent = String(frame % 10000).padStart(4, "0");
-    }
-    requestAnimationFrame(loop);
-  };
-  if (reduced) render(4000);
-  else requestAnimationFrame(loop);
-})();
+    document.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { set(b.dataset.set); }); });
+    set(root.dataset.lang);
+  })();
 </script>
 </body>
 </html>
