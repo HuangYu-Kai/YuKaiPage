@@ -137,6 +137,23 @@
     .in, .meter i { animation: none; }
     html { scroll-behavior: auto; }
   }
+
+  /* ---------- NASA-futurism details: one signal red, mono telemetry ---------- */
+  :root { --signal: #fc3d21; }
+  @media (prefers-color-scheme: dark) { :root { --signal: #ff5a3c; } }
+  .telemetry { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding: .5rem 0;
+    border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    font: 500 .6875rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .telemetry b { color: var(--signal); font-weight: 500; }
+  @media (max-width: 520px) { .telemetry .geo { display: none; } }
+
+  main { counter-reset: sec; }
+  section h2 { display: flex; align-items: baseline; gap: .65rem; }
+  section h2::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); font: 500 .6875rem var(--mono); letter-spacing: .08em; color: var(--signal); }
+  section h2::after { content: ""; margin-left: auto; align-self: center; width: 5px; height: 5px; background: var(--rule); }
+  #run h2::after { background: var(--signal); animation: blink 2.4s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  @media (prefers-reduced-motion: reduce) { #run h2::after { animation: none; } }
 </style>
 </head>
 <body>
@@ -146,18 +163,24 @@
     <svg class="mark" viewBox="0 0 17.2 10" role="img" aria-label="YK"><path fill="currentColor" d="M0 0h2.6v6h-2.6zM5.4 0h2.6v6h-2.6zM0 3.4h8v2.6h-8zM2.7 6h2.6v4h-2.6zM2.7 6H1.7A1 1 0 0 1 2.7 7zM5.4 3.4H4.4A1 1 0 0 0 5.4 2.4zM9.2 0H11.8V3.7H13.6A1 1 0 0 0 14.6 2.7V0H17.2V4.1H16.8A1 1 0 0 0 15.8 5.1V5.9H17.2V10H14.6V7.3A1 1 0 0 0 13.6 6.3H11.8V10H9.2z"/></svg>
     <div>
       <h1>Yukai Huang</h1>
-      <p><span class="en">Real-time rendering · C++</span><span class="zh" lang="zh-Hant">即時渲染・C++</span></p>
+      <p><span class="en">Technical art · Real-time rendering</span><span class="zh" lang="zh-Hant">技術美術・即時渲染</span></p>
     </div>
     <span class="lang" role="group" aria-label="Language">
       <button type="button" data-set="en" aria-pressed="true">EN</button><button type="button" data-set="zh" aria-pressed="false">中文</button>
     </span>
   </header>
 
-  <div class="bio in" style="--i:1">
-    <p class="en">I'm teaching myself <b>real-time rendering</b> and <b>modern C++</b>, working toward the parts of a game I love most: the natural world. Volumetric clouds, water that moves like water, a field of grass that bends in the wind.</p>
-    <p class="zh" lang="zh-Hant">我正在自學<b>即時渲染</b>和<b>現代 C++</b>，目標是做出遊戲裡我最喜歡的部分：大自然。體積雲、像真的在流動的水、一整片隨風彎腰的草。</p>
-    <p class="en">Every day of the run is logged below, and everything I build is written up with a video. Code lives on <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub</a>.</p>
-    <p class="zh" lang="zh-Hant">下面記錄了每一天學了什麼，做出來的東西都會寫成文章並附上影片。程式碼放在 <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub</a>。</p>
+  <p class="telemetry in" style="--i:1" aria-hidden="true"><span>MET <b>T+</b> <span class="met">000:00:00:00</span></span><span class="geo">25.03°N 121.56°E · TPE</span></p>
+
+  <div class="bio in" style="--i:2">
+    <p class="en">I'm a recent <b>Information Management</b> graduate based in Taipei.</p>
+    <p class="zh" lang="zh-Hant">我是<b>資訊管理系</b>的應屆畢業生，目前住在台北。</p>
+    <p class="en">On a mobile app project, I self-hosted our server on Fedora Linux, running on an old laptop, and worked on part of the front-end UI. Much of the development was done in close collaboration with AI.</p>
+    <p class="zh" lang="zh-Hant">我曾參與一個手機 App 專案，負責用一台舊筆電自架 Fedora Linux 伺服器，並參與部分前端 UI 設計。開發過程中大量與 AI 協作。</p>
+    <p class="en">Playing <i>The Legend of Zelda: Breath of the Wild</i> as a kid, I was struck by the freedom of its open world, and it's the reason I want to work in games. I'm drawn to natural landscapes and realistic visuals, and I'm now teaching myself <b>real-time rendering</b> and <b>C++</b>, with the goal of becoming a <b>technical artist</b> who builds beautiful game landscapes.</p>
+    <p class="zh" lang="zh-Hant">小時候玩《薩爾達傳說 曠野之息》，開放世界的自由度深深震撼了我，也讓我從此想投入遊戲產業。我特別喜歡自然風景與寫實的畫面，目前正在自學<b>即時渲染</b>與 <b>C++</b>，希望成為一名<b>技術美術（TA）</b>，親手打造漂亮的遊戲風景。</p>
+    <p class="en">My daily progress is logged below. Finished work comes with a video and a write-up, and the code is on <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p class="zh" lang="zh-Hant">每天的學習進度都記錄在下方，完成的作品會附上影片與說明文章，程式碼則放在 <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub</a>。</p>
   </div>
 
 <!-- LEARNING:START (written by Render Academy every day; changes here are overwritten) -->
@@ -239,6 +262,19 @@
     function tick() { var t = fmt.format(new Date()).toLowerCase().replace(" ", ""); els.forEach(function (e) { e.textContent = t; }); }
     tick();
     setInterval(tick, 15000);
+  })();
+
+  // Mission elapsed time since the first day of study (2026-11-28, Taipei).
+  (function () {
+    var t0 = Date.UTC(2026, 10, 27, 16), els = document.querySelectorAll(".met");
+    function p(n, w) { n = String(n); while (n.length < w) n = "0" + n; return n; }
+    function tick() {
+      var s = Math.max(0, Math.floor((Date.now() - t0) / 1000));
+      var t = p(Math.floor(s / 86400), 3) + ":" + p(Math.floor(s / 3600) % 24, 2) + ":" + p(Math.floor(s / 60) % 60, 2) + ":" + p(s % 60, 2);
+      els.forEach(function (e) { e.textContent = t; });
+    }
+    tick();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(tick, 1000);
   })();
 
   // EN / 中文 toggle; the choice carries over to the learning and DevLog pages.
