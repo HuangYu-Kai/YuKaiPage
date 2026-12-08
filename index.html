@@ -110,17 +110,6 @@
   @keyframes grow { from { transform: scaleX(0); } }
 
   /* activity grid (GitHub-style): weeks as columns, Monday on top */
-  :root { --heat0: #ededeb; --heat: 47, 158, 91; }
-  @media (prefers-color-scheme: dark) { :root { --heat0: #1f1f1d; --heat: 95, 217, 154; } }
-  .heat { margin: 1.25rem 0 .75rem; }
-  .heat .grid { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
-  .heat i { display: block; aspect-ratio: 1; border-radius: 2px; background: var(--heat0); }
-  .heat .l1 { background: rgba(var(--heat), .3); } .heat .l2 { background: rgba(var(--heat), .55); }
-  .heat .l3 { background: rgba(var(--heat), .8); } .heat .l4 { background: rgb(var(--heat)); }
-  .heat figcaption { display: flex; justify-content: space-between; gap: 1rem; margin-top: .6rem; font-size: .75rem; color: var(--muted); }
-  .heat .key { display: inline-flex; align-items: center; gap: 3px; }
-  .heat .key i { width: 9px; }
-  @media (max-width: 520px) { .heat .key { display: none; } }
 
   /* ---------- footer ---------- */
   footer { padding-top: 4rem; padding-bottom: 5rem; }
@@ -151,9 +140,6 @@
   section h2 { display: flex; align-items: baseline; gap: .65rem; }
   section h2::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); font: 500 .6875rem var(--mono); letter-spacing: .08em; color: var(--signal); }
   section h2::after { content: ""; margin-left: auto; align-self: center; width: 5px; height: 5px; background: var(--rule); }
-  #run h2::after { background: var(--signal); animation: blink 2.4s ease-in-out infinite; }
-  @keyframes blink { 50% { opacity: .2; } }
-  @media (prefers-reduced-motion: reduce) { #run h2::after { animation: none; } }
 </style>
 </head>
 <body>
@@ -179,52 +165,10 @@
     <p class="zh" lang="zh-Hant">我曾參與一個手機 App 專案，負責用一台舊筆電自架 Fedora Linux 伺服器，並參與部分前端 UI 設計。開發過程中大量與 AI 協作。</p>
     <p class="en">Playing <i>The Legend of Zelda: Breath of the Wild</i> as a kid, I was struck by the freedom of its open world, and it's the reason I want to work in games. I'm drawn to natural landscapes and realistic visuals, and I'm now teaching myself <b>real-time rendering</b> and <b>C++</b>, with the goal of becoming a <b>technical artist</b> who builds beautiful game landscapes.</p>
     <p class="zh" lang="zh-Hant">小時候玩《薩爾達傳說 曠野之息》，開放世界的自由度深深震撼了我，也讓我從此想投入遊戲產業。我特別喜歡自然風景與寫實的畫面，目前正在自學<b>即時渲染</b>與 <b>C++</b>，希望成為一名<b>技術美術（TA）</b>，親手打造漂亮的遊戲風景。</p>
-    <p class="en">My daily progress is logged below. Finished work comes with a video and a write-up, and the code is on <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub</a>.</p>
-    <p class="zh" lang="zh-Hant">每天的學習進度都記錄在下方，完成的作品會附上影片與說明文章，程式碼則放在 <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub</a>。</p>
+    <p class="en">Finished work comes with a video and a write-up, and the code is on <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p class="zh" lang="zh-Hant">完成的作品會附上影片與說明文章，程式碼則放在 <a href="https://github.com/HuangYu-Kai" target="_blank" rel="noopener">GitHub</a>。</p>
   </div>
 
-<!-- LEARNING:START (written by Render Academy every day; changes here are overwritten) -->
-  <section class="in" style="--i:2" aria-labelledby="run-title" id="run">
-    <h2 id="run-title"><span class="en">Learning log</span><span class="zh" lang="zh-Hant">學習歷程</span></h2>
-    <figure class="heat" aria-label="Study time per day" data-days="{}">
-      <div class="grid"></div>
-      <figcaption><span class="cap"></span><span class="key" aria-hidden="true"><span class="en">Less</span><span class="zh" lang="zh-Hant">少</span> <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> <span class="en">More</span><span class="zh" lang="zh-Hant">多</span></span></figcaption>
-    </figure>
-    <ol class="list">
-      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>01</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>1</span></span><span class="t"><span class="en">C++ &amp; Math Foundations</span><span class="zh" lang="zh-Hant">C++ 與數學基礎</span></span><span class="v">0%</span></div></li>
-      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>02</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>2</span></span><span class="t"><span class="en">OOP &amp; First Shaders</span><span class="zh" lang="zh-Hant">物件導向與 Shader 入門</span></span><span class="v">0%</span></div></li>
-      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>03</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>3</span></span><span class="t"><span class="en">First Tech-Art Piece</span><span class="zh" lang="zh-Hant">第一件技術美術作品</span></span><span class="v">0%</span></div></li>
-      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>04</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>4</span></span><span class="t"><span class="en">Grass &amp; Water</span><span class="zh" lang="zh-Hant">草地與水面</span></span><span class="v">—</span></div></li>
-      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>05</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>5</span></span><span class="t"><span class="en">Clouds &amp; Lighting</span><span class="zh" lang="zh-Hant">體積雲與光照</span></span><span class="v">—</span></div></li>
-      <li><div class="row"><span class="k"><span class="en"><span class="wide">Stage </span>06</span><span class="zh" lang="zh-Hant"><span class="wide">階段 </span>6</span></span><span class="t"><span class="en">Graphics Programming</span><span class="zh" lang="zh-Hant">圖形程式設計</span></span><span class="v">—</span></div></li>
-    </ol>
-  </section>
-<script>
-  (function () {
-    function pad(n) { return (n < 10 ? "0" : "") + n; }
-    function en(m) { return m < 60 ? m + "m" : Math.floor(m / 60) + "h" + (m % 60 ? " " + (m % 60) + "m" : ""); }
-    function zh(m) { return m < 60 ? m + " 分" : Math.floor(m / 60) + " 小時" + (m % 60 ? " " + (m % 60) + " 分" : ""); }
-    document.querySelectorAll(".heat[data-days]").forEach(function (f) {
-      var days = JSON.parse(f.dataset.days), weeks = 26, html = "", total = 0, n = 0;
-      var today = new Date(); today.setHours(0, 0, 0, 0);
-      var d = new Date(today); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * (weeks - 1));
-      for (; d <= today; d.setDate(d.getDate() + 1)) {
-        var k = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()), m = days[k];
-        var lv = m === undefined ? 0 : m < 30 ? 1 : m < 60 ? 2 : m < 120 ? 3 : 4;
-        if (m !== undefined) { n++; total += m; }
-        html += '<i class="l' + lv + '" title="' + k + (m ? " · " + en(m) : "") + '"></i>';
-      }
-      f.querySelector(".grid").innerHTML = html;
-      var dn = n + (n === 1 ? " study day" : " study days");
-      f.querySelector(".cap").innerHTML = n
-        ? (total
-          ? '<span class="en">' + en(total) + " over " + dn + ' · last 6 months</span><span class="zh" lang="zh-Hant">近半年共 ' + zh(total) + "，" + n + " 天</span>"
-          : '<span class="en">' + dn + ' · last 6 months</span><span class="zh" lang="zh-Hant">近半年學習 ' + n + " 天</span>")
-        : '<span class="en">No study days in the last 6 months</span><span class="zh" lang="zh-Hant">近半年還沒有學習紀錄</span>';
-    });
-  })();
-</script>
-  <!-- LEARNING:END -->
 
   <section class="in" style="--i:3" aria-labelledby="vault-title" id="vault">
     <h2 id="vault-title"><span class="en">Projects</span><span class="zh" lang="zh-Hant">作品</span></h2>
@@ -277,7 +221,7 @@
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(tick, 1000);
   })();
 
-  // EN / 中文 toggle; the choice carries over to the learning and DevLog pages.
+  // EN / 中文 toggle; the choice carries over to the DevLog pages.
   (function () {
     var root = document.documentElement;
     function set(l) {
